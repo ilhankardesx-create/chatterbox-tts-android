@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 
 data class TTSState(
@@ -29,7 +30,6 @@ class TTSViewModel : ViewModel() {
     private val _state = MutableStateFlow(TTSState())
     val state: StateFlow<TTSState> = _state.asStateFlow()
 
-    private var ttsEngine: ChatterboxTTS? = null
     private var audioPlayer: AudioPlayer? = null
     private var lastAudioData: ByteArray? = null
 
@@ -57,13 +57,8 @@ class TTSViewModel : ViewModel() {
 
         try {
             withContext(Dispatchers.IO) {
-                // Initialize engine if needed
-                if (ttsEngine == null) {
-                    _state.update { it.copy(progressMessage = "Setting up TTS engine...") }
-                    ttsEngine = ChatterboxTTS(context)
-                }
-
-                val engine = ttsEngine!!
+                TtsRuntime.mutex.withLock {
+                val engine = TtsRuntime.engine(context)
 
                 // Download models if needed
                 _state.update { it.copy(progressMessage = "Checking models...") }
@@ -124,6 +119,7 @@ class TTSViewModel : ViewModel() {
                         modelStatus = "Models loaded and ready."
                     )
                 }
+                }
             }
         } catch (e: Exception) {
             Log.e("TTSViewModel", "Generation failed", e)
@@ -162,6 +158,5 @@ class TTSViewModel : ViewModel() {
     override fun onCleared() {
         super.onCleared()
         audioPlayer?.release()
-        ttsEngine?.close()
     }
 }
