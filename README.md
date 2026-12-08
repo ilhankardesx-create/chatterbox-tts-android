@@ -79,3 +79,11 @@ English, French, German, Spanish, Portuguese, Italian, Dutch, Polish, Czech, Rom
 ## License
 
 Apache 2.0
+
+## Android system TTS (experimental)
+
+1. Open the app and generate a short sample to download and initialize the models.
+2. In Android Settings, search for Text-to-speech output and select Chatterbox TTS.
+3. Select your language in the reader app and test a short passage before reading a book.
+
+The service uses offline 24 kHz mono PCM and shares the model runtime with the app. Long requests are split into shorter pieces. Speed adjustment also changes pitch; real-time playback and device memory requirements are not yet validated. The initial model download requires internet access.
